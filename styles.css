@@ -1,0 +1,454 @@
+/* ============================================
+   真心话大冒险 - 样式表
+   深色主题 + 渐变霓虹风
+   ============================================ */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  color: #fff;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 页面容器 */
+.page {
+  display: none;
+  min-height: 100vh;
+  padding: 20px;
+  animation: fadeIn 0.3s ease;
+}
+.page.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============ 大厅 ============ */
+.hall-wrap {
+  max-width: 420px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+.title {
+  font-size: 2em;
+  text-align: center;
+  margin-bottom: 8px;
+  background: linear-gradient(90deg, #ff6b9d, #c44dff, #4d79ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.subtitle {
+  text-align: center;
+  color: #888;
+  margin-bottom: 40px;
+  font-size: 0.95em;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 20px;
+  backdrop-filter: blur(10px);
+}
+
+.card h3 {
+  margin-bottom: 16px;
+  font-size: 1.1em;
+  color: #ddd;
+}
+
+.card input {
+  width: 100%;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  color: #fff;
+  font-size: 1em;
+  transition: border-color 0.2s;
+}
+
+.card input:focus {
+  outline: none;
+  border-color: #c44dff;
+}
+
+.card input::placeholder { color: #666; }
+
+.tip {
+  text-align: center;
+  color: #666;
+  font-size: 0.85em;
+  margin-top: 20px;
+}
+
+/* ============ 按钮 ============ */
+.btn {
+  display: inline-block;
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  font-size: 1em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.2s;
+  color: #fff;
+}
+
+.btn:active { transform: scale(0.97); }
+
+.btn-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+}
+
+.btn-primary:hover { box-shadow: 0 6px 28px rgba(102, 126, 234, 0.6); }
+
+.btn-accent {
+  background: linear-gradient(135deg, #ff6b9d 0%, #c44dff 100%);
+  box-shadow: 0 4px 20px rgba(196, 77, 255, 0.4);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: none;
+  color: #aaa;
+  width: auto;
+  padding: 8px 12px;
+  font-weight: 400;
+}
+
+.btn-ghost:hover { color: #fff; }
+
+.btn-small {
+  width: auto;
+  padding: 6px 14px;
+  font-size: 0.85em;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.btn-lg {
+  padding: 18px;
+  font-size: 1.1em;
+}
+
+.btn-choice {
+  flex: 1;
+  padding: 40px 20px;
+  border-radius: 20px;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  transition: transform 0.2s;
+  color: #fff;
+  font-weight: 600;
+}
+
+.btn-choice:active { transform: scale(0.95); }
+
+.btn-choice .emoji { font-size: 3em; }
+.btn-choice .label { font-size: 1.3em; }
+
+.btn-truth {
+  background: linear-gradient(135deg, #4dabf7 0%, #228be6 100%);
+  box-shadow: 0 8px 30px rgba(34, 139, 230, 0.4);
+}
+
+.btn-dare {
+  background: linear-gradient(135deg, #ff6b9d 0%, #e03131 100%);
+  box-shadow: 0 8px 30px rgba(224, 49, 49, 0.4);
+}
+
+/* ============ 房间等待页 ============ */
+.room-wrap {
+  max-width: 480px;
+  margin: 20px auto;
+}
+
+.room-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.room-code-box {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.room-code-box .label { color: #888; font-size: 0.85em; }
+.room-code-box .code {
+  font-size: 1.5em;
+  font-weight: 700;
+  letter-spacing: 4px;
+  font-family: monospace;
+  color: #ffd43b;
+}
+
+.players-title {
+  margin-bottom: 16px;
+  color: #ddd;
+}
+
+.players-list {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 14px;
+  padding: 10px;
+  min-height: 100px;
+}
+
+.player-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 14px;
+  margin: 4px 0;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  gap: 12px;
+}
+
+.player-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9em;
+  color: #fff;
+}
+
+.player-name { flex: 1; }
+.player-host-badge {
+  background: linear-gradient(135deg, #ffd43b, #ffa94d);
+  color: #333;
+  font-size: 0.75em;
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.waiting-hint {
+  text-align: center;
+  padding: 40px 20px;
+  color: #888;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 14px;
+  margin: 20px 0;
+}
+
+.waiting-hint .sub {
+  font-size: 0.85em;
+  color: #666;
+  display: block;
+  margin-top: 8px;
+}
+
+/* ============ 游戏页 ============ */
+.game-wrap {
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 40px);
+}
+
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 20px;
+}
+
+.round-info {
+  font-weight: 600;
+  color: #ffd43b;
+  font-size: 1.05em;
+}
+
+.current-player {
+  color: #aaa;
+  font-size: 0.9em;
+}
+
+.phase {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 20px 0;
+}
+
+.phase-title {
+  text-align: center;
+  margin-bottom: 30px;
+  font-size: 1.4em;
+}
+
+.choose-buttons {
+  display: flex;
+  gap: 16px;
+}
+
+.phase-hint {
+  text-align: center;
+  margin-top: 24px;
+  color: #888;
+}
+
+/* 题目卡片 */
+.question-card {
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(196, 77, 255, 0.2));
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 20px;
+  padding: 40px 30px;
+  text-align: center;
+  margin-bottom: 30px;
+  backdrop-filter: blur(10px);
+}
+
+.question-type {
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 0.85em;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+.question-type.truth {
+  background: #228be6;
+}
+
+.question-type.dare {
+  background: #e03131;
+}
+
+.question-content {
+  font-size: 1.3em;
+  line-height: 1.6;
+  color: #fff;
+}
+
+.question-actions {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.question-actions .btn { flex: 1; }
+
+/* 观战 */
+.spectate-info {
+  text-align: center;
+  font-size: 1.1em;
+  color: #aaa;
+  padding: 40px 20px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 16px;
+  line-height: 1.6;
+}
+
+/* 玩家迷你列表 */
+.game-players {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 14px;
+  padding: 16px;
+  margin-top: auto;
+}
+
+.mini-title {
+  font-size: 0.9em;
+  color: #888;
+  margin-bottom: 12px;
+}
+
+.mini-players {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mini-player {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  font-size: 0.85em;
+}
+
+.mini-player.current {
+  background: linear-gradient(135deg, #ff6b9d, #c44dff);
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 107, 157, 0.5); }
+  50% { box-shadow: 0 0 0 10px rgba(255, 107, 157, 0); }
+}
+
+/* ============ Toast ============ */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-100px);
+  background: rgba(20, 20, 30, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 12px 24px;
+  border-radius: 10px;
+  z-index: 1000;
+  transition: transform 0.3s;
+  backdrop-filter: blur(10px);
+  font-size: 0.95em;
+  max-width: 90%;
+  text-align: center;
+}
+
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.error { border-color: #e03131; }
+.toast.success { border-color: #51cf66; }
+
+/* ============ 响应式 ============ */
+@media (max-width: 480px) {
+  .title { font-size: 1.6em; }
+  .btn-choice .emoji { font-size: 2.2em; }
+  .btn-choice .label { font-size: 1em; }
+  .question-content { font-size: 1.1em; }
+  .room-code-box .code { font-size: 1.2em; }
+}
