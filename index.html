@@ -12,37 +12,73 @@
   <!-- ============ 页面 1：大厅 ============ -->
   <section id="hall" class="page active">
     <div class="hall-wrap">
-      <h1 class="title">🎲 真心话大冒险</h1>
-      <p class="subtitle">联机版 · 和朋友一起玩</p>
-
-      <!-- 创建房间 -->
-      <div class="card">
-        <h3>创建房间</h3>
-        <input type="text" id="hostName" placeholder="输入你的昵称" maxlength="20" />
-        <button class="btn btn-primary" id="btnCreateRoom">🚀 创建房间</button>
+      <div class="hero">
+        <div class="hero-emoji">🎲</div>
+        <h1 class="title">真心话大冒险</h1>
+        <p class="subtitle">联机版 · 匹配即玩</p>
       </div>
 
-      <!-- 加入房间 -->
-      <div class="card">
-        <h3>加入房间</h3>
-        <input type="text" id="joinName" placeholder="输入你的昵称" maxlength="20" />
-        <input type="text" id="joinCode" placeholder="输入 6 位房间码" maxlength="6" />
-        <button class="btn btn-primary" id="btnJoinRoom">🎮 加入房间</button>
+      <!-- 昵称输入 -->
+      <div class="name-row">
+        <input type="text" id="nickname" placeholder="输入你的昵称（可选）" maxlength="12" />
       </div>
 
-      <p class="tip">💡 房间创建后，把房间码分享给朋友就能一起玩啦</p>
+      <!-- 开始游戏大按钮 -->
+      <button class="btn btn-big-start" id="btnQuickMatch">
+        <span class="start-emoji">🎮</span>
+        <span class="start-text">开始游戏</span>
+        <span class="start-sub">自动匹配对手</span>
+      </button>
+
+      <!-- 高级选项（折叠） -->
+      <div class="advanced-toggle" id="advancedToggle">
+        <span>⚙️ 手动创建/加入房间</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="advanced-panel" id="advancedPanel">
+        <div class="card">
+          <h3>创建房间</h3>
+          <input type="text" id="hostName" placeholder="房主昵称" maxlength="20" />
+          <button class="btn btn-primary" id="btnCreateRoom">🚀 创建房间</button>
+        </div>
+        <div class="card">
+          <h3>加入房间</h3>
+          <input type="text" id="joinName" placeholder="你的昵称" maxlength="20" />
+          <input type="text" id="joinCode" placeholder="6 位房间码" maxlength="6" />
+          <button class="btn btn-primary" id="btnJoinRoom">🎮 加入房间</button>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- ============ 页面 2：等待房间 ============ -->
+  <!-- ============ 页面 2：匹配等待 ============ -->
+  <section id="matching" class="page">
+    <div class="matching-wrap">
+      <div class="matching-spinner">
+        <div class="ring"></div>
+        <div class="ring ring2"></div>
+        <div class="ring ring3"></div>
+        <div class="matching-emoji">🎯</div>
+      </div>
+      <h2 class="matching-title">正在匹配对手...</h2>
+      <p class="matching-status" id="matchingStatus">正在寻找房间...</p>
+      <div class="matching-players" id="matchingPlayers"></div>
+      <button class="btn btn-secondary" id="btnCancelMatch">取消匹配</button>
+    </div>
+  </section>
+
+  <!-- ============ 页面 3：房间等待 ============ -->
   <section id="room" class="page">
     <div class="room-wrap">
       <div class="room-header">
         <button class="btn btn-ghost" id="btnLeaveRoom">← 退出</button>
-        <div class="room-code-box">
+        <div class="room-code-box" id="roomCodeBox" style="display:none">
           <span class="label">房间码</span>
           <span class="code" id="roomCode">------</span>
           <button class="btn btn-small" id="btnCopyCode">复制</button>
+        </div>
+        <div class="match-badge" id="matchBadge" style="display:none">
+          🎮 自动匹配
         </div>
       </div>
 
@@ -53,7 +89,7 @@
 
       <div class="waiting-hint" id="waitingHint">
         等待更多玩家加入... <br />
-        <span class="sub">至少 2 人才能开始游戏</span>
+        <span class="sub">凑齐 <span id="needCount">2</span> 人就自动开始</span>
       </div>
 
       <button class="btn btn-accent btn-lg" id="btnStartGame" style="display:none">
@@ -62,7 +98,7 @@
     </div>
   </section>
 
-  <!-- ============ 页面 3：游戏主界面 ============ -->
+  <!-- ============ 页面 4：游戏主界面 ============ -->
   <section id="game" class="page">
     <div class="game-wrap">
       <div class="game-header">

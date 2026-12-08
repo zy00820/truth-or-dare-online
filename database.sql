@@ -1,6 +1,5 @@
 -- ============================================
 -- 真心话大冒险联机游戏 - Supabase 数据库脚本
--- 在 Supabase SQL Editor 中执行即可
 -- ============================================
 
 -- 1. 房间表
@@ -8,13 +7,16 @@ create table if not exists rooms (
   id uuid primary key default gen_random_uuid(),
   room_code varchar(6) unique not null,
   host_nickname varchar(20) not null,
-  status varchar(20) default 'waiting',
+  match_mode varchar(10) default 'match',  -- 'match' = 自动匹配, 'private' = 手动创建
+  status varchar(20) default 'waiting',   -- waiting / playing / ended
   current_player_index int default 0,
   round_number int default 1,
   phase varchar(20) default 'choose_type',
   question_type varchar(10),
   question_content text,
-  player_order uuid[] default '{}',  -- 玩家顺序（打乱后的 players.id 数组）
+  player_order uuid[] default '{}',
+  max_players int default 8,
+  min_players int default 2,
   created_at timestamptz default now()
 );
 
@@ -36,7 +38,7 @@ create table if not exists questions (
   created_at timestamptz default now()
 );
 
--- 4. 游戏日志（可选，用于记录每一轮发生了什么）
+-- 4. 游戏日志
 create table if not exists game_log (
   id uuid primary key default gen_random_uuid(),
   room_id uuid references rooms(id) on delete cascade,
@@ -47,57 +49,54 @@ create table if not exists game_log (
 );
 
 -- ============================================
--- 启用 Realtime（让前端能实时收到数据库变化）
+-- 为 players 加一个 view 方便查每个房间人数
 -- ============================================
--- 在 Supabase Dashboard → Database → Replication → supabase_realtime 中，
--- 勾选 rooms 和 players 表即可，或执行：
--- alter publication supabase_realtime add table rooms, players, game_log;
+create or replace view room_player_counts as
+select
+  r.id as room_id,
+  r.room_code,
+  r.status,
+  r.match_mode,
+  r.max_players,
+  r.min_players,
+  count(p.id) as player_count
+from rooms r
+left join players p on p.room_id = r.id
+group by r.id, r.room_code, r.status, r.match_mode, r.max_players, r.min_players;
 
 -- ============================================
--- RLS 策略（Row Level Security）
--- 允许所有人读写（匿名模式）
--- 如果你想加权限控制可以自己加
+-- Realtime 启用（Dashboard → Replication）
+-- 勾选 rooms 和 players 表
 -- ============================================
 
--- rooms 表策略
+-- ============================================
+-- RLS 策略（匿名全开放）
+-- ============================================
 alter table rooms enable row level security;
-
 drop policy if exists "rooms select" on rooms;
 create policy "rooms select" on rooms for select using (true);
-
 drop policy if exists "rooms insert" on rooms;
 create policy "rooms insert" on rooms for insert with check (true);
-
 drop policy if exists "rooms update" on rooms;
 create policy "rooms update" on rooms for update using (true);
-
 drop policy if exists "rooms delete" on rooms;
 create policy "rooms delete" on rooms for delete using (true);
 
--- players 表策略
 alter table players enable row level security;
-
 drop policy if exists "players select" on players;
 create policy "players select" on players for select using (true);
-
 drop policy if exists "players insert" on players;
 create policy "players insert" on players for insert with check (true);
-
 drop policy if exists "players update" on players;
 create policy "players update" on players for update using (true);
-
 drop policy if exists "players delete" on players;
 create policy "players delete" on players for delete using (true);
 
--- questions 表策略（只读，由 SQL 脚本初始化）
 alter table questions enable row level security;
-
 drop policy if exists "questions select" on questions;
 create policy "questions select" on questions for select using (true);
 
--- game_log 表策略
 alter table game_log enable row level security;
-
 drop policy if exists "game_log all" on game_log;
 create policy "game_log all" on game_log for all using (true) with check (true);
 
@@ -105,7 +104,6 @@ create policy "game_log all" on game_log for all using (true) with check (true);
 -- 初始化题库
 -- ============================================
 
--- 真心话
 insert into questions (content, type, difficulty) values
 ('你最近一次说谎是什么时候？为什么？', 'truth', 1),
 ('你暗恋过在场的某个人吗？是谁？', 'truth', 2),
@@ -133,7 +131,6 @@ insert into questions (content, type, difficulty) values
 ('你人生中最开心的时刻？', 'truth', 1),
 ('你觉得在场谁最像你？', 'truth', 2);
 
--- 大冒险
 insert into questions (content, type, difficulty) values
 ('对右边的人说一句土味情话', 'dare', 1),
 ('做 10 个俯卧撑 / 深蹲', 'dare', 1),
@@ -160,12 +157,3 @@ insert into questions (content, type, difficulty) values
 ('连续说三遍绕口令"四是四，十是十"', 'dare', 1),
 ('给在场每个人起一个搞笑的外号', 'dare', 2),
 ('学一种动物叫，让大家猜是什么动物', 'dare', 1);
-
--- ============================================
--- 生成 6 位房间码的函数
--- ============================================
-create or replace function generate_room_code() returns varchar as $$
-begin
-  return lpad(floor(random() * 1000000)::int::text, 6, '0');
-end;
-$$ language plpgsql;
