@@ -3,6 +3,43 @@
    一键匹配 + 手动房间
    ============================================ */
 
+// ---------- 前置检查 ----------
+if (!window.SUPABASE_READY) {
+  // 未配置 Supabase，显示配置提示而不是让按钮崩掉
+  document.addEventListener('DOMContentLoaded', () => {
+    const hall = document.getElementById('hall');
+    if (hall) {
+      hall.innerHTML = `
+        <div class="hall-wrap" style="text-align:center;padding-top:60px;">
+          <div style="font-size:3em;margin-bottom:12px;">🔧</div>
+          <h2 style="color:#fff;">还差一步配置</h2>
+          <p style="color:#aaa;line-height:1.8;">
+            请打开 <code style="background:#222;padding:2px 6px;border-radius:4px;">supabase-config.js</code><br/>
+            把 <code>SUPABASE_URL</code> 和 <code>SUPABASE_ANON_KEY</code><br/>
+            换成你自己的 Supabase 项目信息
+          </p>
+          <p style="color:#666;font-size:0.85em;margin-top:24px;">
+            Supabase Dashboard → Project Settings → API
+          </p>
+        </div>
+      `;
+    }
+  });
+  // 后面的代码继续执行，但所有 supabase API 调用会被保护
+}
+
+// ---------- 安全包装 supabase ----------
+const supabase = window.supabase;
+
+// 所有需要 Supabase 的函数调用前先检查
+function ensureSupabase() {
+  if (!window.SUPABASE_READY) {
+    showToast('请先配置 Supabase（supabase-config.js）', 'error');
+    return false;
+  }
+  return true;
+}
+
 // ---------- 状态 ----------
 const state = {
   myId: null,          // 我的 players.id (DB uuid)
@@ -126,6 +163,7 @@ function bindHallEvents() {
    一键匹配核心逻辑
    ============================================ */
 async function quickMatch() {
+  if (!ensureSupabase()) return;
   // 取昵称
   const input = document.getElementById('nickname').value.trim();
   state.myNickname = input || randomNickname();
@@ -351,6 +389,7 @@ async function autoStartGame() {
    手动创建 / 加入房间
    ============================================ */
 async function createManualRoom() {
+  if (!ensureSupabase()) return;
   const nickname = document.getElementById('hostName').value.trim() || randomNickname();
   state.myNickname = nickname;
   state.isMatchMode = false;
@@ -394,6 +433,7 @@ async function createManualRoom() {
 }
 
 async function joinManualRoom() {
+  if (!ensureSupabase()) return;
   const nickname = document.getElementById('joinName').value.trim() || randomNickname();
   const code = document.getElementById('joinCode').value.trim();
 
