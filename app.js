@@ -33,8 +33,8 @@ if (!window.SUPABASE_READY) {
   });
 }
 
-// ---------- 安全包装 supabase ----------
-const supabase = window.supabase;
+// ---------- 安全包装：全局直接用 window.supabase ----------
+// （不在此声明 const，避免浏览器重复加载导致 SyntaxError）
 
 // 所有需要 Supabase 的函数调用前先检查
 function ensureSupabase() {
@@ -272,7 +272,7 @@ async function createMatchRoom() {
   let roomCode;
   for (let i = 0; i < 10; i++) {
     roomCode = generateRoomCode();
-    const { data } = await supabase.from('rooms').select('id').eq('room_code', roomCode);
+    const { data } = await window.supabase.from('rooms').select('id').eq('room_code', roomCode);
     if (!data || data.length === 0) break;
   }
 
@@ -403,7 +403,7 @@ async function createManualRoom() {
   let roomCode;
   for (let i = 0; i < 10; i++) {
     roomCode = generateRoomCode();
-    const { data } = await supabase.from('rooms').select('id').eq('room_code', roomCode);
+    const { data } = await window.supabase.from('rooms').select('id').eq('room_code', roomCode);
     if (!data || data.length === 0) break;
   }
 
@@ -488,7 +488,7 @@ async function joinManualRoom() {
    Realtime
    ============================================ */
 async function setupRealtime() {
-  const channel = supabase.channel(`room-${state.roomCode}`, {
+  const channel = window.supabase.channel(`room-${state.roomCode}`, {
     config: { presence: { key: state.roomCode } },
   });
 
@@ -646,12 +646,12 @@ function bindMatchingEvents() {
 async function cancelMatch() {
   if (state.myId && state.roomId) {
     // 移除自己
-    await supabase.from('players').delete().eq('id', state.myId);
+    await window.supabase.from('players').delete().eq('id', state.myId);
     // 如果自己是房主且房间没人了，清理房间
     const { data: remaining } = await supabase
       .from('players').select('id').eq('room_id', state.roomId);
     if (!remaining || remaining.length === 0) {
-      await supabase.from('rooms').delete().eq('id', state.roomId);
+      await window.supabase.from('rooms').delete().eq('id', state.roomId);
     }
   }
   await cleanup();
@@ -753,13 +753,13 @@ function bindRoomEvents() {
 }
 
 async function leaveRoom() {
-  if (state.myId) await supabase.from('players').delete().eq('id', state.myId);
+  if (state.myId) await window.supabase.from('players').delete().eq('id', state.myId);
   // 如果房间空了，清理
-  const { data: remaining } = await supabase.from('players').select('id').eq('room_id', state.roomId);
+  const { data: remaining } = await window.supabase.from('players').select('id').eq('room_id', state.roomId);
   if (!remaining || remaining.length === 0) {
-    await supabase.from('rooms').delete().eq('id', state.roomId);
+    await window.supabase.from('rooms').delete().eq('id', state.roomId);
   } else if (state.isHost) {
-    await supabase.from('rooms').update({ status: 'ended' }).eq('id', state.roomId);
+    await window.supabase.from('rooms').update({ status: 'ended' }).eq('id', state.roomId);
   }
   await cleanup(); resetState(); showPage('hall');
   showToast('已退出', 'success');
@@ -881,7 +881,7 @@ async function onChooseType(type) {
 async function onAction(result) {
   if (!isCurrentPlayer()) return;
 
-  await supabase.from('game_log').insert({
+  await window.supabase.from('game_log').insert({
     room_id: state.roomId,
     player_nickname: state.myNickname,
     action: result === 'done' ? '✅ 完成' : '⏭️ 跳过',

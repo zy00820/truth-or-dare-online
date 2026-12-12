@@ -5,7 +5,7 @@
 // ============================================
 
 (function initSupabase() {
-  // 防重复加载（浏览器插件/二次渲染会重复执行脚本）
+  // 防重复执行（浏览器框架/插件可能让脚本跑两次）
   if (window.__SUPABASE_DONE__) return;
   window.__SUPABASE_DONE__ = true;
 
@@ -16,7 +16,6 @@
   const isConfigured =
     !!SUPABASE_URL &&
     !SUPABASE_URL.includes('YOUR-PROJECT') &&
-    !SUPABASE_URL.includes('localhost') &&
     !!SUPABASE_ANON_KEY &&
     !SUPABASE_ANON_KEY.includes('YOUR-ANON');
 
@@ -26,12 +25,11 @@
     const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       realtime: { params: { eventsPerSecond: 10 } },
     });
-    // 覆盖 window.supabase 为 client 实例，让 app.js 里的 supabase.from(...) 能直接用
+    // 覆盖 window.supabase 为 client 实例
     window.supabase = client;
     window.SUPABASE_READY = true;
     console.log('[supabase] ✅ 客户端初始化成功');
   } else {
     console.warn('[supabase] ⚠️ 未配置真实 URL/Key，请编辑 supabase-config.js');
-    // 保留 window.supabase 为 UMD 库对象（app.js 会检测 SUPABASE_READY 并降级）
   }
 })();
