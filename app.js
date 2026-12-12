@@ -3,6 +3,12 @@
    一键匹配 + 手动房间
    ============================================ */
 
+// 防重复执行（浏览器框架/插件可能让脚本跑两次）
+if (window.__APP_LOADED__) {
+  console.warn('[app] 检测到重复加载，跳过');
+} else {
+  window.__APP_LOADED__ = true;
+
 // ---------- 前置检查 ----------
 if (!window.SUPABASE_READY) {
   // 未配置 Supabase，显示配置提示而不是让按钮崩掉
@@ -25,7 +31,6 @@ if (!window.SUPABASE_READY) {
       `;
     }
   });
-  // 后面的代码继续执行，但所有 supabase API 调用会被保护
 }
 
 // ---------- 安全包装 supabase ----------
@@ -923,3 +928,5 @@ function shuffle(arr) {
 
 // 启动
 init();
+
+} // end of __APP_LOADED__ check
